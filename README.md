@@ -1,0 +1,3 @@
+# Secure VPC Terraform scaffold
+
+Local-only Terraform project for a small AWS VPC baseline. Scaffold, not initialized/planned/applied/authenticated against AWS. VPC 10.42.0.0/16, public/private subnets per AZ, IGW, optional NAT disabled by default, S3 Gateway Endpoint, CloudTrail to KMS-encrypted S3, optional GuardDuty disabled by default, least-privilege IAM role with no permissions unless bucket ARNs supplied. Layout: modules/vpc, modules/security-baseline, modules/iam-least-privilege, envs/dev, .github/workflows/terraform.yml (fmt, backendless validate, Checkov). No credentials stored. Apply only after explicit approval and plan review; destroy after testing. CloudTrail/S3/KMS can charge once applied.
