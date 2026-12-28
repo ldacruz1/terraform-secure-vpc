@@ -142,7 +142,7 @@ resource "aws_cloudtrail" "this" {
   is_multi_region_trail         = true
   enable_log_file_validation    = true
   kms_key_id                    = aws_kms_key.security.arn
-  depends_on = [aws_s3_bucket_policy.cloudtrail, aws_kms_key_policy.security]
+  depends_on                    = [aws_s3_bucket_policy.cloudtrail, aws_kms_key_policy.security]
 
   tags = merge(local.common_tags, {
     Name = "${var.name}-trail"
