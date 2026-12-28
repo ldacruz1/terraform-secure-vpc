@@ -1,0 +1,7 @@
+region                         = "us-east-1"
+availability_zones             = ["us-east-1a", "us-east-1b"]
+account_id                     = "[CONFIRMAR: AWS account ID]"
+cloudtrail_bucket_name         = "[CONFIRMAR: globally unique bucket name]"
+application_s3_bucket_arns     = []
+log_bucket_force_destroy       = false
+
