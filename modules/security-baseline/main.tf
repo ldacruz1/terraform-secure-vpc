@@ -21,6 +21,9 @@ resource "aws_kms_alias" "security" {
 }
 
 resource "aws_s3_bucket" "cloudtrail" {
+  #checkov:skip=CKV2_AWS_62:Event notifications need a consumer queue/topic; out of baseline scope
+  #checkov:skip=CKV_AWS_144:Cross-region replication doubles log storage cost; enable for production retention
+  #checkov:skip=CKV_AWS_18:Access logging needs a separate log bucket; documented follow-up
   bucket        = var.cloudtrail_bucket_name
   force_destroy = var.log_bucket_force_destroy
 
@@ -100,6 +103,9 @@ resource "aws_s3_bucket_policy" "cloudtrail" {
 }
 
 data "aws_iam_policy_document" "cloudtrail_kms" {
+  #checkov:skip=CKV_AWS_356:KMS key policies require Resource "*" per AWS docs; scope is this key only
+  #checkov:skip=CKV_AWS_111:KMS key policies require Resource "*" per AWS docs; scope is this key only
+  #checkov:skip=CKV_AWS_109:KMS key policies require Resource "*" per AWS docs; scope is this key only
   statement {
     sid    = "EnableRootPermissions"
     effect = "Allow"
@@ -136,6 +142,8 @@ resource "aws_kms_key_policy" "security" {
 }
 
 resource "aws_cloudtrail" "this" {
+  #checkov:skip=CKV_AWS_252:SNS delivery notifications out of baseline scope
+  #checkov:skip=CKV2_AWS_10:CloudWatch Logs integration adds cost; S3+KMS is the baseline sink
   name                          = "${var.name}-trail"
   s3_bucket_name                = aws_s3_bucket.cloudtrail.id
   include_global_service_events = true
@@ -150,6 +158,7 @@ resource "aws_cloudtrail" "this" {
 }
 
 resource "aws_guardduty_detector" "this" {
+  #checkov:skip=CKV2_AWS_3:Organization-wide GuardDuty is an org admin decision, not this module
   count = var.enable_guardduty ? 1 : 0
 
   enable = true
@@ -159,3 +168,14 @@ resource "aws_guardduty_detector" "this" {
   })
 }
 
+
+resource "aws_s3_bucket_lifecycle_configuration" "cloudtrail" {
+  bucket = aws_s3_bucket.cloudtrail.id
+  rule {
+    id     = "expire-old-logs"
+    status = "Enabled"
+    filter {}
+    expiration { days = 365 }
+    noncurrent_version_expiration { noncurrent_days = 90 }
+  }
+}
