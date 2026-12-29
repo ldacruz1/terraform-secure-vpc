@@ -175,6 +175,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "cloudtrail" {
     id     = "expire-old-logs"
     status = "Enabled"
     filter {}
+    abort_incomplete_multipart_upload { days_after_initiation = 7 }
     expiration { days = 365 }
     noncurrent_version_expiration { noncurrent_days = 90 }
   }
